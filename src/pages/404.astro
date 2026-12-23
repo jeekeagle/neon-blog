@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EmptyState from '../components/EmptyState.astro';
+import { u } from '../config';
+---
+
+<BaseLayout title="页面走丢了" description="这一页不存在">
+  <div class="page">
+    <EmptyState title="这一页走丢了" description="地址可能写错了，或者这篇文章已经下架。">
+      <a class="btn-primary" href={u('/')}>回到文章列表</a>
+    </EmptyState>
+  </div>
+</BaseLayout>

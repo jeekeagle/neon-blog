@@ -1,0 +1,108 @@
+---
+import '../styles/global.css';
+import { SITE, u } from '../config';
+import Rail from '../components/Rail.astro';
+import Search from '../components/Search.astro';
+import Sparkle from '../components/Sparkle.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  active?: string;
+  path?: string;
+}
+const { title, description = SITE.description, active = '', path = Astro.url.pathname } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · ${SITE.tagline}`;
+const canonical = new URL(u(path), Astro.site ?? 'https://jeekeagle.github.io').href;
+const baseNoSlash = u('/').replace(/\/$/, '');
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.author} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={u('/favicon.svg')} />
+    <link rel="stylesheet" href={u('/fonts/fonts.css')} />
+    <meta name="site-base" content={baseNoSlash} />
+    <meta name="theme-color" content="#FFFFFF" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={title ? 'article' : 'website'} />
+    <meta property="og:site_name" content={SITE.name} />
+    <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="topbar" data-topbar>
+      <div class="topbar-inner">
+        <button
+          class="icon-btn menu-btn"
+          type="button"
+          aria-label="打开导航"
+          aria-controls="rail"
+          aria-expanded="false"
+          data-drawer-toggle
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+
+        <a class="brand" href={u('/')} aria-label={`${SITE.name} 首页`}>
+          <Sparkle size={22} gradId="nb-grad-brand" />
+          <span class="brand-name">{SITE.name}</span>
+        </a>
+
+        <Search />
+
+        <div class="top-actions">
+          <button
+            class="icon-btn search-toggle"
+            type="button"
+            aria-label="搜索文章"
+            aria-controls="search-input"
+            aria-expanded="false"
+            data-search-toggle
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5"></circle>
+              <path d="M15.9 15.9l4.4 4.4"></path>
+            </svg>
+          </button>
+          <a class="top-link" href={u('/about/')} aria-current={active === 'about' ? 'page' : undefined}>关于</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="shell">
+      <Rail active={active} />
+      <div class="rail-scrim" data-drawer-close hidden></div>
+      <main class="main" id="main">
+        <slot />
+      </main>
+    </div>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <p class="footer-motto">{SITE.footer}</p>
+        <p class="footer-meta">
+          © {SITE.startYear} {SITE.name} · 作者
+          <a href={SITE.authorUrl} target="_blank" rel="noopener noreferrer">{SITE.author}</a>
+          · <a href={SITE.repo} target="_blank" rel="noopener noreferrer">GitHub</a>
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      import '../scripts/chrome';
+      import '../scripts/search-ui';
+    </script>
+  </body>
+</html>

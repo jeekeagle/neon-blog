@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Sparkle from '../components/Sparkle.astro';
+import { SITE } from '../config';
+---
+
+<BaseLayout title="关于" description={`关于 ${SITE.name} 与 Neon`} active="about" path="/about/">
+  <article class="article">
+    <header class="article-head">
+      <p class="eyebrow">关于</p>
+      <h1 class="article-title">{SITE.name}</h1>
+      <p class="article-meta">
+        <span>作者 {SITE.author}</span>
+        <span class="dot">·</span>
+        <span>2026 年起</span>
+      </p>
+    </header>
+
+    <div class="prose">
+      <p>Neon 是第 10 号化学元素氖，也指霓虹灯，词源来自希腊语里的「新」。氖是惰性气体，平时安静、轻盈、几乎没有存在感；一旦通上电，它会发出很纯净的光。</p>
+      <p>这套用智能体重新打理文件、工作与生活的个人系统，就叫 Neon。旧办法默认人是唯一的阅读者、也是唯一的整理者；当机器已经能读懂长文本、跨目录检索、自动归纳，再把自己训练成一个勤勤恳恳的图书管理员，就不划算了。所以笔记和素材回到最简单、最轻量的本地纯文本，智能体就是那道电流。</p>
+      <blockquote>
+        <p>{SITE.footer}</p>
+      </blockquote>
+
+      <h2>这个博客怎么运转</h2>
+      <p>「Neon 手记」是这个项目公开的笔记本。它刻意做得很小：没有后台、没有数据库，发布动作只发生在对话里——把写好的 Markdown 交出去，剩下的交给一条流水线。</p>
+      <ul>
+        <li>每篇文章是一份 Markdown 文件，SVG 配图直接内联在正文里，保存在 GitHub 仓库 <a href={SITE.repo} target="_blank" rel="noopener noreferrer">neon-blog</a> 的 <code>content/posts/</code> 下。</li>
+        <li>一次发布，同一份源文件提交到 GitHub，同时构建到 GitHub Pages 与 WorkBuddy 博客，两端保持同步。</li>
+        <li>全站中文使用霞鹜文楷（LXGW WenKai），界面取自 Neon 设计系统的「日光霓虹」。</li>
+      </ul>
+
+      <h2>作者</h2>
+      <p>{SITE.author}，GitHub <a href={SITE.authorUrl} target="_blank" rel="noopener noreferrer">@jeekeagle</a>。写关于智能体、个人系统与长线项目的东西。</p>
+      <p class="about-mark" aria-hidden="true"><Sparkle size={18} gradId="nb-grad-about" /></p>
+    </div>
+  </article>
+</BaseLayout>

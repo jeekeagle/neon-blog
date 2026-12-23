@@ -1,0 +1,24 @@
+---
+import Sparkle from './Sparkle.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title = '还没有文章', description = '第一篇文章发布后，会出现在这里。' } = Astro.props;
+---
+
+<div class="empty">
+  <svg width="120" height="96" viewBox="0 0 120 96" fill="none" aria-hidden="true">
+    <rect x="10" y="14" width="100" height="68" rx="14" fill="#F0F4F9"></rect>
+    <rect x="26" y="32" width="44" height="6" rx="3" fill="#D3E3FD"></rect>
+    <rect x="26" y="46" width="68" height="5" rx="2.5" fill="#E3E7ED"></rect>
+    <rect x="26" y="58" width="52" height="5" rx="2.5" fill="#E3E7ED"></rect>
+    <g transform="translate(82 50)">
+      <Sparkle size={28} gradId="nb-grad-empty" />
+    </g>
+  </svg>
+  <p class="empty-title">{title}</p>
+  <p class="empty-text">{description}</p>
+  <slot />
+</div>

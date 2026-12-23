@@ -1,0 +1,65 @@
+---
+interface Props {
+  active?: string;
+}
+const { active = '' } = Astro.props;
+
+import { getCollection } from 'astro:content';
+import { SITE, u } from '../config';
+
+const posts = await getCollection('posts', ({ data }) => !data.draft);
+const tagCount = new Map<string, number>();
+for (const post of posts) {
+  for (const tag of post.data.tags) tagCount.set(tag, (tagCount.get(tag) ?? 0) + 1);
+}
+const tags = [...tagCount.entries()].sort(
+  (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-Hans-CN'),
+);
+---
+
+<aside class="rail" id="rail" aria-label="站点导航">
+  <div class="rail-top">
+    <p class="rail-caption">导航</p>
+    <button class="icon-btn rail-close" type="button" aria-label="关闭导航" data-drawer-close-btn>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18"></path>
+      </svg>
+    </button>
+  </div>
+
+  <nav class="rail-nav" aria-label="主导航">
+    <a class="rail-link" href={u('/')} aria-current={active === 'home' ? 'page' : undefined}>
+      <span>全部文章</span>
+      <span class="rail-count">{posts.length}</span>
+    </a>
+    <a class="rail-link" href={u('/about/')} aria-current={active === 'about' ? 'page' : undefined}>
+      <span>关于</span>
+    </a>
+  </nav>
+
+  {
+    tags.length > 0 && (
+      <div class="rail-tags">
+        <p class="rail-caption">标签</p>
+        <ul class="tag-list">
+          {tags.map(([tag, count]) => (
+            <li>
+              <a
+                class:list={['tag-pill', { 'is-active': active === `tag:${tag}` }]}
+                href={u(`/tags/${encodeURIComponent(tag)}/`)}
+              >
+                <span>#{tag}</span>
+                <span class="tag-count">{count}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
+  <div class="rail-foot">
+    <p class="rail-motto">{SITE.tagline}</p>
+    <p class="rail-intro">{SITE.description}</p>
+  </div>
+</aside>

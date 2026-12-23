@@ -1,0 +1,99 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { u } from '../../config';
+import {
+  getPublishedPosts,
+  formatDate,
+  getSummary,
+  readingMinutes,
+  postHref,
+} from '../../lib/posts';
+import type { PostEntry } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      // 列表按置顶 + 时间倒序：index-1 更靠前（更新），index+1 更靠后（更早）
+      newer: posts[index - 1] ?? null,
+      older: posts[index + 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  post: PostEntry;
+  newer: PostEntry | null;
+  older: PostEntry | null;
+}
+
+const { post, newer, older } = Astro.props;
+const { Content } = await render(post);
+const { title, tags } = post.data;
+const published = formatDate(post.data.date);
+const minutes = readingMinutes(post.body ?? '');
+const description = getSummary(post);
+---
+
+<BaseLayout title={title} description={description} active="home" path={`/posts/${post.id}/`}>
+  <article class="article">
+    <header class="article-head">
+      {
+        tags.length > 0 && (
+          <div class="post-tags">
+            {tags.map((tag) => (
+              <a class="tag-pill" href={u(`/tags/${encodeURIComponent(tag)}/`)}>#{tag}</a>
+            ))}
+          </div>
+        )
+      }
+      <h1 class="article-title">{title}</h1>
+      <p class="article-meta">
+        <time datetime={published}>{published}</time>
+        <span class="dot">·</span>
+        <span>{post.data.author}</span>
+        <span class="dot">·</span>
+        <span>约 {minutes} 分钟读完</span>
+      </p>
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <footer class="article-foot">
+      <a class="back-link" href={u('/')}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5M11 6l-6 6 6 6"></path>
+        </svg>
+        <span>全部文章</span>
+      </a>
+
+      {
+        (newer || older) && (
+          <nav class="post-nav" aria-label="相邻文章">
+            {older ? (
+              <a class="post-nav-item" href={postHref(older.id)}>
+                <span class="post-nav-label">更早的一篇</span>
+                <span class="post-nav-title">{older.data.title}</span>
+              </a>
+            ) : (
+              <span></span>
+            )}
+            {newer ? (
+              <a class="post-nav-item post-nav-item--next" href={postHref(newer.id)}>
+                <span class="post-nav-label">更新的一篇</span>
+                <span class="post-nav-title">{newer.data.title}</span>
+              </a>
+            ) : (
+              <span></span>
+            )}
+          </nav>
+        )
+      }
+    </footer>
+  </article>
+</BaseLayout>

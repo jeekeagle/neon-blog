@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import EmptyState from '../components/EmptyState.astro';
+import { SITE } from '../config';
+import { getPublishedPosts } from '../lib/posts';
+
+const posts = await getPublishedPosts();
+---
+
+<BaseLayout active="home" path="/">
+  <div class="page">
+    <section class="page-head home-head">
+      <p class="eyebrow">{SITE.tagline}</p>
+      <h1 class="page-title">全部文章</h1>
+      <p class="page-lead">文件首先是给智能体读的，其次才是给人看的。这里记录 Neon 的搭建、用法和背后的判断。</p>
+    </section>
+
+    {
+      posts.length === 0 ? (
+        <EmptyState />
+      ) : (
+        <div class="post-list">
+          {posts.map((post) => (
+            <PostCard post={post} />
+          ))}
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>

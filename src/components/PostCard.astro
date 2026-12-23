@@ -1,0 +1,32 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { u } from '../config';
+import { formatDate, getSummary, readingMinutes } from '../lib/posts';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+}
+const { post } = Astro.props;
+const { title, date, tags } = post.data;
+const summary = getSummary(post);
+const minutes = readingMinutes(post.body ?? '');
+const published = formatDate(date);
+---
+
+<a class="post-item" href={u(`/posts/${post.id}/`)}>
+  <span class="post-item-top">
+    <time class="post-date" datetime={published}>{published}</time>
+    <span class="post-read">约 {minutes} 分钟读完</span>
+  </span>
+  <h2 class="post-title">{title}</h2>
+  <p class="post-summary">{summary}</p>
+  {
+    tags.length > 0 && (
+      <span class="post-tags">
+        {tags.map((tag) => (
+          <span class="tag-pill tag-pill--sm">#{tag}</span>
+        ))}
+      </span>
+    )
+  }
+</a>
