@@ -11,13 +11,15 @@
     "prebuild": "npm run fonts",
     "build": "astro build",
     "preview": "astro preview",
-    "ship": "node scripts/ship.mjs"
+    "ship": "node scripts/ship.mjs",
+    "cloud:sync": "node scripts/sync-cloud.mjs"
   },
   "engines": {
     "node": ">=22.12"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
+    "@tencent-ai/workbuddy-cloud-sdk": "^0.1.4-dev.7a7e653.202612091055",
     "astro": "^7.5.3",
     "hast-util-raw": "^9.2.2"
   },

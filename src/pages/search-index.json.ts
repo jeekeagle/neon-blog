@@ -17,6 +17,7 @@ export const GET: APIRoute = async () => {
     summary: getSummary(post),
     tags: post.data.tags,
     date: formatDate(post.data.date),
+    pinned: post.data.pinned,
     minutes: readingMinutes(post.body ?? ''),
     body: plainText(post.body ?? ''),
   }));

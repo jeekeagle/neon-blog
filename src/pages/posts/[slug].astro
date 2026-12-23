@@ -57,6 +57,7 @@ const description = getSummary(post);
         <span>{post.data.author}</span>
         <span class="dot">·</span>
         <span>约 {minutes} 分钟读完</span>
+        <span data-post-views data-slug={post.id} hidden></span>
       </p>
     </header>
 
@@ -97,3 +98,7 @@ const description = getSummary(post);
     </footer>
   </article>
 </BaseLayout>
+
+<script>
+  import '../../scripts/post-views';
+</script>

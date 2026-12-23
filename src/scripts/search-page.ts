@@ -1,4 +1,5 @@
-import { searchDocs, type IndexDoc } from './search-core';
+import { searchDocs } from './search-core';
+import { loadDocs } from './cloud-data';
 import { appendHighlighted, withBase } from './dom-utils';
 
 // 独立搜索页：从 URL 读取 q，渲染命中片段并高亮；空结果给出空态与返回入口。
@@ -76,9 +77,9 @@ if (root) {
     statusEl.textContent = '正在搜索…';
 
     try {
-      const res = await fetch(indexUrl);
-      const data = (await res.json()) as { docs: IndexDoc[] };
-      const { terms, hits } = searchDocs(data.docs, q);
+      const { docs, source } = await loadDocs(indexUrl);
+      root.dataset.searchSource = source;
+      const { terms, hits } = searchDocs(docs, q);
 
       if (hits.length === 0) {
         statusEl.textContent = '';
@@ -91,10 +92,10 @@ if (root) {
         return;
       }
 
-      statusEl.textContent = `${hits.length} 篇包含「${q}」的文章`;
+      statusEl.textContent = `${hits.length} 篇包含「${q}」的文章 · ${source === 'cloud' ? '云端索引' : '本地索引'}`;
       renderHits(terms, hits);
     } catch {
-      statusEl.textContent = '搜索索引加载失败，请刷新页面重试。';
+      statusEl.textContent = '搜索服务暂不可用（云端与本地索引均不可达），请检查网络后重试。';
     }
   };
 

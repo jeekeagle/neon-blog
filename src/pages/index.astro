@@ -9,7 +9,7 @@ const posts = await getPublishedPosts();
 ---
 
 <BaseLayout active="home" path="/">
-  <div class="page">
+  <div class="page" data-home>
     <section class="page-head home-head">
       <p class="eyebrow">{SITE.tagline}</p>
       <h1 class="page-title">全部文章</h1>
@@ -20,7 +20,7 @@ const posts = await getPublishedPosts();
       posts.length === 0 ? (
         <EmptyState />
       ) : (
-        <div class="post-list">
+        <div class="post-list" data-home-list>
           {posts.map((post) => (
             <PostCard post={post} />
           ))}
@@ -29,3 +29,7 @@ const posts = await getPublishedPosts();
     }
   </div>
 </BaseLayout>
+
+<script>
+  import '../scripts/home-cloud';
+</script>

@@ -1,4 +1,5 @@
 import { searchDocs, type IndexDoc, type SearchHit } from './search-core';
+import { loadDocs } from './cloud-data';
 import { appendHighlighted, withBase } from './dom-utils';
 
 // 顶栏搜索胶囊：输入即搜（120ms 防抖），结果浮层展示前 8 条；Ctrl/Cmd+K 唤起。
@@ -25,14 +26,19 @@ if (box) {
   let active = -1;
   let composing = false;
 
+  // 优先读云端文章索引（public.posts），失败时自动退回静态 /search-index.json
   const loadIndex = (): Promise<IndexDoc[]> => {
     if (docs) return Promise.resolve(docs);
     if (!loading) {
-      loading = fetch(indexUrl)
-        .then((res) => res.json())
-        .then((data: { docs: IndexDoc[] }) => {
-          docs = data.docs;
-          return data.docs;
+      loading = loadDocs(indexUrl)
+        .then(({ docs: list, source }) => {
+          docs = list;
+          box.dataset.searchSource = source;
+          return list;
+        })
+        .catch((err) => {
+          loading = null;
+          throw err;
         });
     }
     return loading;
@@ -101,7 +107,7 @@ if (box) {
     try {
       all = await loadIndex();
     } catch {
-      showNote('搜索索引加载失败，请刷新页面重试。');
+      showNote('搜索服务暂不可用（云端与本地索引均不可达），请检查网络后重试。');
       return;
     }
     if (input.value.trim() !== q) return; // 输入已变化，丢弃过期结果
