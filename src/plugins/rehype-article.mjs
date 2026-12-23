@@ -144,9 +144,10 @@ function sanitizeSvg(svg, prefix) {
 }
 
 export default function rehypeArticle() {
-  return (tree) => {
-    // 把 remark 阶段留下的 raw HTML（内联 svg / figure）解析成真正的节点
-    raw(tree);
+  return (inputTree) => {
+    // 把 remark 阶段留下的 raw HTML（内联 svg / figure）解析成真正的节点。
+    // 注意：hast-util-raw 不改原树，而是返回一棵新树，必须用返回值继续处理并在最后交还。
+    const tree = raw(inputTree);
 
     let seq = 0;
     const ratios = new WeakMap();
@@ -254,5 +255,6 @@ export default function rehypeArticle() {
       });
     };
     wrapTables(tree);
+    return tree;
   };
 }
