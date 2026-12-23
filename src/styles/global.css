@@ -79,6 +79,11 @@ button {
   font: inherit;
 }
 
+/* hidden 属性必须压过组件自身的 display（如 .empty 的 flex） */
+[hidden] {
+  display: none !important;
+}
+
 :focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
